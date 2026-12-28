@@ -1,0 +1,8 @@
+# Who must approve a change. infra/ changes your cloud accounts, so ops or
+# admin approve it. Workflows decide what CI checks and applies, so only admin
+# does. On private repos this needs GitHub Team or above.
+/infra/    @<github org>/team-ops @<github org>/team-admin
+/.github/  @<github org>/team-admin
+
+# A release deploys to production, so admin approves it.
+/release.yaml  @<github org>/team-admin

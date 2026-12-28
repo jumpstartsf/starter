@@ -1,0 +1,167 @@
+# Every night:
+#   - removes access that has expired
+#   - checks that your live infrastructure still matches the code (prod's against
+#     the latest release) and that Terraform manages all of it, and tells your
+#     admins in a GitHub issue when not (Jumpstart's docs/drift.md)
+#   - writes the status report Jumpstart's app shows (Jumpstart's
+#     docs/monitoring.md)
+#   - saves the night's SOC 2 evidence, when that is on (Jumpstart's
+#     docs/soc2.md)
+#
+# Account IDs and the region come from variables the github stack sets.
+name: infra nightly
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # 06:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  access:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1
+    with:
+      mode: main
+
+  expire-grants:
+    needs: access
+    permissions:
+      contents: read
+      id-token: write
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1
+    with:
+      environment: infra
+      stacks: ${{ needs.access.outputs.access_stacks }}
+      # gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
+      # gcp_service_account: terraform@<project id>.iam.gserviceaccount.com
+    secrets:   # as in infra-apply.yml
+      cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      tf_github_app_id: ${{ secrets.TF_GITHUB_APP_ID }}
+      tf_github_app_installation_id: ${{ secrets.TF_GITHUB_APP_INSTALLATION_ID }}
+      tf_github_app_private_key: ${{ secrets.TF_GITHUB_APP_PRIVATE_KEY }}
+      google_idp_client_secret: ${{ secrets.GOOGLE_IDP_CLIENT_SECRET }}
+
+  drift:
+    needs: expire-grants
+    if: always()
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write   # requested by the plan workflow; unused without a PR
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1
+    with:
+      aws_account_id: ${{ vars.AWS_MGMT_ACCOUNT_ID }}
+      aws_region: ${{ vars.AWS_REGION }}
+      skip_envs: prod
+      keep_changes: true   # drift-report reads them
+      # gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
+      # gcp_service_account: terraform@<project id>.iam.gserviceaccount.com
+      comment_on_pr: false
+    secrets:
+      cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}
+      github_app_id: ${{ secrets.TF_GITHUB_APP_READONLY_ID }}
+      github_app_installation_id: ${{ secrets.TF_GITHUB_APP_READONLY_INSTALLATION_ID }}
+      github_app_private_key: ${{ secrets.TF_GITHUB_APP_READONLY_PRIVATE_KEY }}
+
+  # Prod runs the latest release, not main, so check it against that tag.
+  latest-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.latest.outputs.tag }}
+    steps:
+      - id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # No release yet: gh prints the error to stdout, so keep only a real
+          # tag.
+          if ! tag=$(gh api "repos/$REPO/releases/latest" --jq .tag_name 2>/dev/null) \
+            || ! [[ "$tag" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            tag=""
+          fi
+          echo "Latest release: ${tag:-none}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  drift-prod:
+    needs: latest-release
+    if: needs.latest-release.outputs.tag != ''
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1
+    with:
+      aws_account_id: ${{ vars.AWS_MGMT_ACCOUNT_ID }}
+      aws_region: ${{ vars.AWS_REGION }}
+      only_envs: prod
+      ref: ${{ needs.latest-release.outputs.tag }}
+      keep_changes: true   # drift-report reads them
+      comment_on_pr: false
+    secrets:
+      cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}
+      github_app_id: ${{ secrets.TF_GITHUB_APP_READONLY_ID }}
+      github_app_installation_id: ${{ secrets.TF_GITHUB_APP_READONLY_INSTALLATION_ID }}
+      github_app_private_key: ${{ secrets.TF_GITHUB_APP_READONLY_PRIVATE_KEY }}
+
+  # Read-only, except for the issue. Fails when something was changed outside
+  # Terraform. Settings: drift in infra/jumpstart.yaml.
+  drift-report:
+    needs: [drift, drift-prod]
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: read
+      id-token: write
+      issues: write   # the issue
+    uses: jumpstartsf/reusable-workflows/.github/workflows/drift-report.yml@v1
+    # with:
+    #   gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
+    #   gcp_service_account: terraform@<project id>.iam.gserviceaccount.com
+    secrets:
+      cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}
+      github_app_id: ${{ secrets.TF_GITHUB_APP_READONLY_ID }}
+      github_app_installation_id: ${{ secrets.TF_GITHUB_APP_READONLY_INSTALLATION_ID }}
+      github_app_private_key: ${{ secrets.TF_GITHUB_APP_READONLY_PRIVATE_KEY }}
+
+  # Read-only. Writes nothing when jumpstart.mode is self-managed.
+  report:
+    needs: expire-grants
+    if: always()
+    permissions:
+      contents: read
+      id-token: write
+    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-report.yml@v1
+    with:
+      environment: infra   # the job reads none of its secrets
+      # gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
+      # gcp_service_account: terraform@<project id>.iam.gserviceaccount.com
+    secrets:
+      cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}
+
+  # SOC 2 evidence: tonight's access, merged pull requests and grades, stored
+  # where nobody can change them. Writes nothing when the evidence locker is
+  # off.
+  evidence:
+    needs: report
+    if: always()
+    permissions:
+      contents: read
+      id-token: write       # the locker's add-only role
+      pull-requests: read   # merged PRs and their reviews
+      checks: read          # the checks on each merged PR
+    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-evidence.yml@v1
+    # To cover every managed repo, not just this one: a GitHub App on the org
+    # with Pull requests and Checks read.
+    # with:
+    #   app_client_id: <client ID>
+    # secrets:
+    #   app_private_key: ${{ secrets.<its private key> }}

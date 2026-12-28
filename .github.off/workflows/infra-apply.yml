@@ -1,0 +1,101 @@
+# Applies your infra stacks in the right order. Replace each <...>.
+#
+#   merge to main  every stack except prod's, once every access grant on main
+#                  is approved. A push that only changes grants or people
+#                  applies just the access stacks, in minutes.
+#   release tag    prod's stacks (envs/prod, services/<service>/prod), once the
+#                  same commit applied cleanly to dev. A hotfix's tag applies
+#                  them right away, when it changed infra/.
+#   run by hand    on main, the stacks you choose, or a plan that destroys or
+#                  replaces something. On a release tag, that release to prod
+#                  again.
+#
+# Account IDs and the region come from variables the github stack sets. Add
+# every environment that deploys from release tags to skip_envs, and give it a
+# job like prod's.
+name: infra apply
+# The release check skips "(partial)" runs, because they don't apply the whole
+# commit.
+run-name: ${{ inputs.stacks != '' && format('infra apply on {0}, only {1} (partial)', github.ref_name, inputs.stacks) || '' }}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - infra/**
+      - "!infra/**/*.md"   # docs change nothing in the cloud
+    tags: ["v*"]         # path filters don't apply to tags
+  workflow_dispatch:
+    inputs:
+      stacks:
+        description: Stacks to apply, space-separated (e.g. foundation/aws-sso). Empty applies all.
+        type: string
+        default: ""
+      allow_destroy:
+        description: Apply plans that destroy or replace resources. Read the plan first.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  access:
+    if: github.ref_type != 'tag'
+    permissions:
+      contents: read
+      pull-requests: read   # reads each grant's PR reviews
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1
+    with:
+      mode: main
+
+  apply:
+    needs: access
+    if: github.ref_type != 'tag'
+    permissions:
+      contents: read
+      id-token: write
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1
+    with:
+      environment: infra   # set to "" on GitHub Free, which has no environments in private repos
+      skip_stacks: ""      # the bootstrap stack too; a change that would lock CI out is stopped
+      skip_envs: prod      # applied by releases only
+      stacks: ${{ inputs.stacks || (needs.access.outputs.access_only == 'true' && needs.access.outputs.access_stacks) || '' }}
+      allow_destroy: ${{ inputs.allow_destroy || false }}
+      # gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
+      # gcp_service_account: terraform@<project id>.iam.gserviceaccount.com
+    # The write keys: secrets of the infra environment, or of the repo on GitHub
+    # Free. Pass each one by name on every plan. One that isn't arrives empty.
+    secrets:
+      cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      tf_github_app_id: ${{ secrets.TF_GITHUB_APP_ID }}
+      tf_github_app_installation_id: ${{ secrets.TF_GITHUB_APP_INSTALLATION_ID }}
+      tf_github_app_private_key: ${{ secrets.TF_GITHUB_APP_PRIVATE_KEY }}
+      google_idp_client_secret: ${{ secrets.GOOGLE_IDP_CLIENT_SECRET }}
+
+  # Release tags only: the same commit must have applied cleanly on main first,
+  # unless it is a hotfix.
+  release:
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: read
+      actions: read
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-resolve.yml@v1
+    with:
+      paths: infra
+
+  prod:
+    needs: release
+    if: needs.release.outputs.changed != 'false' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      id-token: write
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1
+    with:
+      environment: infra-prod   # release tags only
+      only_envs: prod
+      stacks: ${{ inputs.stacks || '' }}
+      allow_destroy: ${{ inputs.allow_destroy || false }}
+    # The write key prod's stacks need. The apply on main copies it to infra-prod.
+    secrets:
+      cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}

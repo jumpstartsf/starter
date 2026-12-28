@@ -1,0 +1,38 @@
+# Files that hold secrets, or can. Never commit them. The gitleaks hook
+# (.pre-commit-config.yaml) catches secrets that end up in other files.
+
+# Local environment files. Commit a .env.example with placeholders instead.
+.env
+.env.*
+!.env.example
+
+# Keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Terraform's state and plans hold secrets in clear. Do commit
+# .terraform.lock.hcl.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+.terraformrc
+terraform.rc
+
+# What the languages' tools download or build
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+target/

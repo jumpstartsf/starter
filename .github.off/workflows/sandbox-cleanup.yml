@@ -1,0 +1,28 @@
+# Every night, deletes old resources in people's sandbox accounts (Jumpstart's
+# docs/sandbox.md). Three days before anything goes, an issue here tells its
+# owner. Change the timing under features.sandbox in jumpstart.yaml. With no
+# sandbox accounts it does nothing.
+name: Sandbox cleanup
+
+on:
+  schedule:
+    - cron: "43 7 * * *"   # 07:43 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time.
+concurrency:
+  group: sandbox-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    permissions:
+      contents: read
+      id-token: write   # the cleanup roles
+      issues: write     # the warnings
+    uses: jumpstartsf/reusable-workflows/.github/workflows/sandbox-cleanup.yml@v1
+    with:
+      environment: infra

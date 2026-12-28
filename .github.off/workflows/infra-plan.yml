@@ -1,0 +1,42 @@
+# Plans every infra stack on each pull request that touches infra/, scans for
+# secrets and unsafe Terraform, and comments what would change. The steps live
+# in Jumpstart's reusable workflows, so fixes arrive by themselves. Prod is
+# planned too, and applied at the next release.
+#
+# Account IDs and the region come from variables the github stack sets.
+name: infra plan
+
+on:
+  pull_request:
+    paths:
+      - infra/**
+      - "!infra/**/*.md"   # docs change nothing in the cloud
+      - .github/workflows/infra-*.yml
+
+permissions:
+  contents: read
+  id-token: write        # GitHub OIDC sign-in to AWS and Google; no stored keys
+  pull-requests: write   # the report and the plans
+
+# A new push cancels the plan of the old one. That is safe: plans take no state
+# lock.
+concurrency:
+  group: infra-plan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1
+    with:
+      aws_account_id: ${{ vars.AWS_MGMT_ACCOUNT_ID }}
+      aws_region: ${{ vars.AWS_REGION }}
+      # No Google sign-in: Google has no read-only one for the identity stack. It
+      # is compared with what the last apply saw.
+    # Read-only credentials, as repository secrets. Pull requests never get
+    # write access. Name each one: secrets: inherit doesn't reach a workflow in
+    # another org.
+    secrets:
+      cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}
+      github_app_id: ${{ secrets.TF_GITHUB_APP_READONLY_ID }}
+      github_app_installation_id: ${{ secrets.TF_GITHUB_APP_READONLY_INSTALLATION_ID }}
+      github_app_private_key: ${{ secrets.TF_GITHUB_APP_READONLY_PRIVATE_KEY }}

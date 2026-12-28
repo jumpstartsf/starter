@@ -1,0 +1,20 @@
+# Every Monday, opens a pull request that deletes expired grants, to keep
+# jumpstart.yaml short. They already give no access. Uses the same GitHub App
+# as access-request.yml.
+name: access cleanup
+
+on:
+  schedule:
+    - cron: "23 7 * * 1"   # 07:23 UTC Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-cleanup.yml@v1
+    with:
+      app_client_id: ${{ vars.ACCESS_AGENT_CLIENT_ID }}
+    secrets:
+      app_private_key: ${{ secrets.ACCESS_AGENT_APP_KEY }}

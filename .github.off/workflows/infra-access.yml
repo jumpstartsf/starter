@@ -1,0 +1,26 @@
+# The required check "access / approval": each access grant a pull request adds
+# or changes needs approval from the people access_policy names, never the
+# person getting access. Pull requests with no grants pass at once. Keep it
+# running on every pull request, because a required check that never reports
+# blocks the merge.
+name: access
+
+on:
+  pull_request:
+    branches: [main]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: access-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  access:
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1
+    with:
+      mode: pr

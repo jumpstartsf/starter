@@ -1,0 +1,201 @@
+# Builds, tests and deploys one service. Copy it to deploy-<service>.yml for
+# each service under services in jumpstart.yaml, and replace each <...>. It
+# does nothing until services/api/Dockerfile exists, and deploys to an
+# environment once the service has its stack there (infra/services/api/<env>).
+#
+#   pull request  run the tests and Git hooks in the dev container, build the
+#                 image and scan it, and report "api ready", a required check.
+#                 The scan fails only on what the pull request adds.
+#   push to main  build the image once, test and scan it, and deploy it to dev.
+#   release tag   deploy to prod the exact image dev ran for that commit
+#                 (docs/releases.md in Jumpstart's modules).
+#   hotfix tag    when the hotfix changed this service, build, test and scan it
+#                 here and deploy it straight to prod.
+#   run by hand   on main, rebuild and redeploy dev. On a release tag, deploy
+#                 that release to prod again, which is also how to roll back.
+#
+# Account IDs and the region come from variables the github stack sets. On
+# GitHub Free, pass aws_account_id, aws_region, source_environment and
+# source_account_id instead.
+name: deploy api
+
+on:
+  pull_request:          # no path filter: "api ready" must report on every PR
+  push:
+    branches: [main]
+    paths:
+      - services/api/**
+      - .github/workflows/deploy-api.yml
+    tags: ["v*"]         # path filters don't apply to tags
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: Install every package again, for its latest patches
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Whether the service exists, where it can deploy to, and whether a pull
+  # request touches it. Every other job waits for this one.
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      exists: ${{ steps.diff.outputs.exists }}
+      changed: ${{ steps.diff.outputs.changed }}
+      dev: ${{ steps.diff.outputs.dev }}
+      prod: ${{ steps.diff.outputs.prod }}
+    steps:
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if ! gh api "repos/$REPO/contents/services/api/Dockerfile?ref=$REF" --silent 2>/dev/null; then
+            echo "No services/api/Dockerfile yet: nothing to build or deploy."
+            { echo "exists=false"; echo "changed=false"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "exists=true" >> "$GITHUB_OUTPUT"
+          for env in dev prod; do
+            if gh api "repos/$REPO/contents/infra/services/api/$env?ref=$REF" --silent 2>/dev/null; then
+              echo "$env=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "No infra/services/api/$env yet: nothing to deploy to in $env."
+            fi
+          done
+          if [ -z "$PR" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          if grep -qE '^(services/api/|\.devcontainer/|\.env\.example$|\.github/workflows/deploy-api\.yml$)' <<< "$files"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # `dev test` and `dev hooks` in the repo's own dev container, with its
+  # database.
+  check:
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.changed == 'true'
+    uses: jumpstartsf/reusable-workflows/.github/workflows/service-check.yml@v1
+    with:
+      command: dev test api && dev hooks
+
+  # On a release tag this runs only for a hotfix, which dev never ran.
+  build:
+    needs: [changes, release]
+    if: >-
+      !cancelled() && needs.changes.outputs.exists == 'true' && (
+        (github.event_name == 'pull_request' && needs.changes.outputs.changed == 'true') ||
+        (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') ||
+        needs.release.outputs.build == 'true')
+    uses: jumpstartsf/reusable-workflows/.github/workflows/container-build.yml@v1
+    with:
+      service: api
+      context: services/api
+      dockerfile: services/api/Dockerfile
+      retention_days: ${{ github.event_name == 'pull_request' && 1 || 14 }}
+      fresh: ${{ inputs.fresh || false }}
+      # A hotfix, like a pull request, fails only on vulnerabilities it adds.
+      scan_only_added: ${{ github.ref_type == 'tag' }}
+      # Starts the finished image, $IMAGE, beside a database and checks its
+      # health.
+      test_command: |
+        id="smoke-$GITHUB_RUN_ID"
+        trap 'docker rm -f "$id" "$id-db" >/dev/null; docker network rm "$id" >/dev/null' EXIT
+        docker network create "$id"
+        db=public.ecr.aws/docker/library/postgres:17-alpine
+        for try in 1 2 3 4; do docker pull --quiet "$db" && break; sleep "$((try * 10))"; done
+        docker run -d --name "$id-db" --network "$id" --network-alias db \
+          -e POSTGRES_USER=app -e POSTGRES_PASSWORD=password "$db"
+        timeout 60 sh -c "until docker exec $id-db pg_isready --host 127.0.0.1 --username app; do sleep 1; done"
+        docker run -d --name "$id" --network "$id" -p 127.0.0.1::8080 -e PGSSLMODE=disable \
+          -e DB_HOST=db -e DB_PORT=5432 -e DB_NAME=app -e DB_USER=app -e DB_PASSWORD=password "$IMAGE"
+        curl -fsS --retry 20 --retry-all-errors --retry-delay 1 "http://$(docker port "$id" 8080)/healthz" ||
+          { docker logs "$id"; exit 1; }
+
+  # The required check on pull requests. Passes when the service didn't change,
+  # or when its checks passed and its image built, started and scanned clean.
+  ready:
+    name: api ready
+    needs: [changes, check, build]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          CHECK: ${{ needs.check.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          echo "changes: $CHANGES, check: $CHECK, build: $BUILD"
+          [ "$CHANGES" = success ]
+          for result in "$CHECK" "$BUILD"; do [ "$result" = success ] || [ "$result" = skipped ]; done
+
+  dev:
+    needs: [changes, build]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.changes.outputs.dev == 'true' &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write   # GitHub OIDC sign-in to dev's account
+    uses: jumpstartsf/reusable-workflows/.github/workflows/ecs-deploy.yml@v1
+    with:
+      service: api
+      environment: dev
+      artifact: ${{ needs.build.outputs.artifact }}
+      digest: ${{ needs.build.outputs.digest }}
+      tag: ${{ needs.build.outputs.tag }}
+      url: https://api.dev.<domain>
+
+  # Release tags only: finds the image that dev ran for this commit. That run
+  # must have succeeded. For a hotfix, says whether to build one here.
+  release:
+    needs: changes
+    if: github.ref_type == 'tag' && needs.changes.outputs.prod == 'true'
+    permissions:
+      contents: read
+      actions: read
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-resolve.yml@v1
+    with:
+      # Everything the image is built from. A hotfix that changes none of it
+      # doesn't deploy this service.
+      paths: |
+        services/api
+        .github/workflows/deploy-api.yml
+
+  prod:
+    needs: [release, build]
+    if: >-
+      !cancelled() && needs.release.result == 'success' &&
+      (needs.build.result == 'success' || needs.release.outputs.build != 'true') &&
+      (needs.release.outputs.changed != 'false' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: read
+      id-token: write   # GitHub OIDC sign-in to prod's account
+    uses: jumpstartsf/reusable-workflows/.github/workflows/ecs-deploy.yml@v1
+    with:
+      service: api
+      environment: prod
+      # The image dev ran, or for a hotfix the one built above. One of the two is
+      # empty.
+      source_tag_prefix: ${{ needs.release.outputs.tag_prefix }}
+      artifact: ${{ needs.build.outputs.artifact }}
+      digest: ${{ needs.build.outputs.digest }}
+      tag: ${{ needs.build.outputs.tag }}
+      release: ${{ needs.release.outputs.release }}
+      url: https://api.<domain>

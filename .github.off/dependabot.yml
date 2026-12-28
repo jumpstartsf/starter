@@ -1,0 +1,8 @@
+# Proposes updates to the actions this repo uses. Jumpstart's workflows update
+# by themselves within v1; Dependabot proposes the next major version.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

@@ -1,0 +1,20 @@
+# The tools an engineer needs on this repo. This file is yours: add to it.
+#
+# Pick your main language: 1-node, 1-python, 1-go or 1-rust (or 1, for none).
+# Rebuild the container to get updates and security fixes. What each image
+# holds: https://github.com/jumpstartsf/modules/tree/main/images/dev
+FROM ghcr.io/jumpstartsf/dev:1-node
+
+# A second language is one line. With Go or Rust, start from theirs above and
+# copy the other.
+# COPY --from=ghcr.io/jumpstartsf/dev:1-node /opt/node /opt/node
+
+# Claude Code, and any system packages you need.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends claude-code \
+ && rm -rf /var/lib/apt/lists/*
+
+# Other coding agents. They need Node: with another main language, also
+# uncomment the COPY line above.
+# RUN npm install --global @openai/codex
+# RUN npm install --global @github/copilot

@@ -1,0 +1,20 @@
+# Every day, looks for new vulnerabilities in the images main last built. When
+# a rebuild fixes one, it starts a build, which deploys to dev like any other.
+# When a library needs a new version in a service's lock file, this run fails
+# and names it. Does nothing until a service exists.
+name: image rescan
+
+on:
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rescan:
+    permissions:
+      contents: read
+      actions: write   # to start deploy-<service>.yml
+    uses: jumpstartsf/reusable-workflows/.github/workflows/image-rescan.yml@v1
