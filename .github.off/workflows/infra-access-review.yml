@@ -16,7 +16,7 @@ jobs:
   review:
     permissions:
       contents: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-review.yml@v1.35.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-review.yml@v1.35.1
     with:
       app_client_id: ${{ vars.ACCESS_AGENT_CLIENT_ID }}
     secrets:

@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   plan:
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.35.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.35.1
     with:
       aws_account_id: ${{ vars.AWS_MGMT_ACCOUNT_ID }}
       aws_region: ${{ vars.AWS_REGION }}

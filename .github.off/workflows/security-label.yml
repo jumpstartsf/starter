@@ -30,4 +30,4 @@ jobs:
     permissions:
       contents: read
       pull-requests: write   # to add the labels
-    uses: jumpstartsf/reusable-workflows/.github/workflows/security-label.yml@v1.35.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/security-label.yml@v1.35.1
