@@ -35,7 +35,7 @@ variable "oidc_token_file" {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.40.0"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -91,7 +91,7 @@ provider "aws" {
 
 module "runners" {
   count  = local.enabled ? 1 : 0
-  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-ci-runners?ref=v1"
+  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-ci-runners?ref=v1.40.0"
   providers = {
     aws = aws.ci
   }

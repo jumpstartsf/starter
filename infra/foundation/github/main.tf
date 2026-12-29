@@ -4,9 +4,8 @@
 # (GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID and GITHUB_APP_PEM_FILE).
 #   terraform init -backend-config=backend.hcl
 #
-# jumpstartsf is the GitHub owner of Jumpstart's modules. ?ref=v1 takes
-# every 1.x release on the next plan. Your settings come from
-# ../../jumpstart.yaml.
+# jumpstartsf is the GitHub owner of Jumpstart's modules. ?ref= names the
+# release this runs. Your settings come from ../../jumpstart.yaml.
 
 terraform {
   required_version = ">= 1.10"
@@ -24,7 +23,7 @@ terraform {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.40.0"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -104,7 +103,7 @@ locals {
 }
 
 module "github" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/gh-org?ref=v1"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/gh-org?ref=v1.40.0"
   github      = module.config.github
   account_ids = local.account_ids
   repo_variables = local.sso_instance == null ? {} : { (local.code_repo) = {

@@ -5,9 +5,8 @@
 # CI can't sign in any more, an admin applies it by hand:
 #   terraform init -backend-config=backend.hcl && terraform apply
 #
-# jumpstartsf is the GitHub owner of Jumpstart's modules. ?ref=v1 takes
-# every 1.x release on the next plan. Your settings come from
-# ../../jumpstart.yaml.
+# jumpstartsf is the GitHub owner of Jumpstart's modules. ?ref= names the
+# release this runs. Your settings come from ../../jumpstart.yaml.
 
 terraform {
   required_version = ">= 1.10"
@@ -21,7 +20,7 @@ terraform {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.40.0"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -34,7 +33,7 @@ provider "aws" {
 }
 
 module "bootstrap" {
-  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-bootstrap?ref=v1"
+  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-bootstrap?ref=v1.40.0"
   aws    = module.config.aws
   ci     = module.config.ci
   tags   = merge(module.config.tags, { stack = "bootstrap" })

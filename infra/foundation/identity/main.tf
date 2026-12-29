@@ -3,9 +3,8 @@
 # your own machine, GOOGLE_CREDENTIALS works too.
 #   terraform init -backend-config=backend.hcl
 #
-# jumpstartsf is the GitHub owner of Jumpstart's modules. ?ref=v1 takes
-# every 1.x release on the next plan. Your settings come from
-# ../../jumpstart.yaml.
+# jumpstartsf is the GitHub owner of Jumpstart's modules. ?ref= names the
+# release this runs. Your settings come from ../../jumpstart.yaml.
 
 terraform {
   required_version = ">= 1.10"
@@ -34,7 +33,7 @@ variable "read_google" {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.40.0"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -67,7 +66,7 @@ import {
 }
 
 module "identity" {
-  source = "git::https://github.com/jumpstartsf/modules.git//modules/gws-identity?ref=v1"
+  source = "git::https://github.com/jumpstartsf/modules.git//modules/gws-identity?ref=v1.40.0"
   google = module.config.google
 
   read_google = var.read_google
