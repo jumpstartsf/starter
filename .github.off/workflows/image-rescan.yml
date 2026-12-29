@@ -19,4 +19,4 @@ jobs:
     permissions:
       contents: read
       actions: write   # to start deploy-<service>.yml
-    uses: jumpstartsf/reusable-workflows/.github/workflows/image-rescan.yml@v1.36.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/image-rescan.yml@v1.37.0

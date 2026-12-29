@@ -21,6 +21,6 @@ concurrency:
 
 jobs:
   access:
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1.36.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1.37.0
     with:
       mode: pr
