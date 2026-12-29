@@ -95,7 +95,7 @@ jobs:
   check:
     needs: changes
     if: github.event_name == 'pull_request' && needs.changes.outputs.changed == 'true'
-    uses: jumpstartsf/reusable-workflows/.github/workflows/service-check.yml@v1.34.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/service-check.yml@v1.34.1
     with:
       command: dev test api && dev hooks
 
@@ -107,7 +107,7 @@ jobs:
         (github.event_name == 'pull_request' && needs.changes.outputs.changed == 'true') ||
         (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') ||
         needs.release.outputs.build == 'true')
-    uses: jumpstartsf/reusable-workflows/.github/workflows/container-build.yml@v1.34.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/container-build.yml@v1.34.1
     with:
       service: api
       context: services/api
@@ -158,7 +158,7 @@ jobs:
     permissions:
       contents: read
       id-token: write   # GitHub OIDC sign-in to dev's account
-    uses: jumpstartsf/reusable-workflows/.github/workflows/ecs-deploy.yml@v1.34.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/ecs-deploy.yml@v1.34.1
     with:
       service: api
       environment: dev
@@ -175,7 +175,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/release-resolve.yml@v1.34.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-resolve.yml@v1.34.1
     with:
       # Everything the image is built from. A hotfix that changes none of it
       # doesn't deploy this service.
@@ -192,7 +192,7 @@ jobs:
     permissions:
       contents: read
       id-token: write   # GitHub OIDC sign-in to prod's account
-    uses: jumpstartsf/reusable-workflows/.github/workflows/ecs-deploy.yml@v1.34.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/ecs-deploy.yml@v1.34.1
     with:
       service: api
       environment: prod
