@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   cleanup:
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-cleanup.yml@v1.40.2
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-cleanup.yml@v1.40.3
     with:
       environment: access   # set to "" on GitHub Free, which has no environments in private repos
       app_client_id: ${{ vars.ACCESS_AGENT_CLIENT_ID }}
