@@ -23,6 +23,6 @@ jobs:
       contents: read
       id-token: write   # the cleanup roles
       issues: write     # the warnings
-    uses: jumpstartsf/reusable-workflows/.github/workflows/sandbox-cleanup.yml@v1.40.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/sandbox-cleanup.yml@v1.40.1
     with:
       environment: infra

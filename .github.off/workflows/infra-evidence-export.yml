@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: read
       id-token: write   # the evidence locker's read-only role
-    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-evidence-export.yml@v1.40.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-evidence-export.yml@v1.40.1
     with:
       from: ${{ inputs.from }}
       to: ${{ inputs.to }}

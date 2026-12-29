@@ -19,4 +19,4 @@ permissions:
 
 jobs:
   fix:
-    uses: jumpstartsf/reusable-workflows/.github/workflows/security-fix.yml@v1.40.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/security-fix.yml@v1.40.1
