@@ -15,7 +15,7 @@ terraform {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.40.3"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.40.4"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -54,7 +54,7 @@ import {
 }
 
 module "sso" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/aws-sso?ref=v1.40.3"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/aws-sso?ref=v1.40.4"
   aws         = module.config.aws
   account_ids = merge([for s in data.terraform_remote_state.aws_org : s.outputs.account_ids]...)
   tags        = merge(module.config.tags, { stack = "aws-sso" })
