@@ -47,7 +47,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/release-tag.yml@v1.37.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-tag.yml@v1.40.0
     with:
       app_client_id: ${{ vars.RELEASE_APP_CLIENT_ID }}
       # Checks only; the job below tags.
@@ -61,7 +61,7 @@ jobs:
       contents: read
       pull-requests: read
       checks: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/release-hotfix.yml@v1.37.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-hotfix.yml@v1.40.0
     with:
       pull_request: ${{ inputs.pull_request }}
       reason: ${{ inputs.reason }}
@@ -131,7 +131,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write   # the report and the plans
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.37.0
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.40.0
     with:
       aws_account_id: ${{ vars.AWS_MGMT_ACCOUNT_ID }}
       aws_region: ${{ vars.AWS_REGION }}
