@@ -27,14 +27,14 @@ variable "google_idp_client_secret" {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.44.0"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.44.1"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
 provider "cloudflare" {}
 
 module "cloudflare" {
-  source                   = "git::https://github.com/jumpstartsf/modules.git//modules/cf-account?ref=v1.44.0"
+  source                   = "git::https://github.com/jumpstartsf/modules.git//modules/cf-account?ref=v1.44.1"
   cloudflare               = module.config.cloudflare
   domain                   = module.config.client.domain
   google_idp_client_secret = var.google_idp_client_secret
@@ -86,7 +86,7 @@ import {
 # in every environment; deploy-web.yml puts the code there. Needs D1 Edit and
 # Workers Scripts Edit on CLOUDFLARE_API_TOKEN.
 module "apps" {
-  source     = "git::https://github.com/jumpstartsf/modules.git//modules/cf-app?ref=v1.44.0"
+  source     = "git::https://github.com/jumpstartsf/modules.git//modules/cf-app?ref=v1.44.1"
   account_id = module.config.cloudflare.account_id
   zone_id    = module.cloudflare.zone_id
   apps       = module.config.apps.cloudflare_apps
@@ -98,7 +98,7 @@ module "apps" {
 # Static sites, built from their repo on every push. Install Cloudflare's
 # GitHub app on the org first. infra/CLOUDFLARE.md says what to watch for.
 module "pages" {
-  source     = "git::https://github.com/jumpstartsf/modules.git//modules/cf-pages?ref=v1.44.0"
+  source     = "git::https://github.com/jumpstartsf/modules.git//modules/cf-pages?ref=v1.44.1"
   account_id = module.config.cloudflare.account_id
   sites      = module.config.apps.sites
   zone_id    = module.cloudflare.zone_id
@@ -111,7 +111,7 @@ module "pages" {
 # tunnels/install-connector.sh on each machine; token_steps says where to find
 # the token.
 module "tunnels" {
-  source       = "git::https://github.com/jumpstartsf/modules.git//modules/cf-tunnel?ref=v1.44.0"
+  source       = "git::https://github.com/jumpstartsf/modules.git//modules/cf-tunnel?ref=v1.44.1"
   account_id   = module.config.cloudflare.account_id
   zone_id      = module.cloudflare.zone_id
   team         = module.config.cloudflare.team

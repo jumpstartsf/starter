@@ -22,6 +22,6 @@ jobs:
     if: github.event_name != 'deployment' || github.event.deployment.task == 'jumpstart-runner-fallback'
     permissions:
       actions: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/runner-fallback.yml@v1.40.1
+    uses: jumpstartsf/reusable-workflows/.github/workflows/runner-fallback.yml@v1.40.2
     with:
       run_id: ${{ github.event.client_payload.run_id || github.event.deployment.payload.run_id }}
