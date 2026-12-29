@@ -32,7 +32,7 @@ variable "oidc_token_file" {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.45.0"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.45.1"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -88,7 +88,7 @@ provider "aws" {
 
 module "vault" {
   count  = local.enabled ? 1 : 0
-  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-backup?ref=v1.45.0"
+  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-backup?ref=v1.45.1"
   providers = {
     aws = aws.backup
   }
