@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   cleanup:
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-cleanup.yml@v1.35.2
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-cleanup.yml@v1.35.3
     with:
       app_client_id: ${{ vars.ACCESS_AGENT_CLIENT_ID }}
     secrets:
