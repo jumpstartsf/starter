@@ -41,7 +41,7 @@ variable "oidc_token_file" {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.40.5"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.41.0"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -128,7 +128,7 @@ provider "cloudflare" {}
 
 module "env" {
   count  = local.enabled ? 1 : 0
-  source = "git::https://github.com/jumpstartsf/modules.git//modules/env-stack?ref=v1.40.5"
+  source = "git::https://github.com/jumpstartsf/modules.git//modules/env-stack?ref=v1.41.0"
   providers = {
     aws        = aws.env
     aws.dr     = aws.dr

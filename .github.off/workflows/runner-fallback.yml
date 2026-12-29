@@ -17,6 +17,6 @@ jobs:
   fallback:
     permissions:
       actions: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/runner-fallback.yml@v1.35.3
+    uses: jumpstartsf/reusable-workflows/.github/workflows/runner-fallback.yml@v1.36.0
     with:
       run_id: ${{ github.event.client_payload.run_id }}

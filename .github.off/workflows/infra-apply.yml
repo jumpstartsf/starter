@@ -45,7 +45,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read   # reads each grant's PR reviews
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1.35.3
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1.36.0
     with:
       mode: main
 
@@ -55,7 +55,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.35.3
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.36.0
     with:
       environment: infra   # set to "" on GitHub Free, which has no environments in private repos
       skip_stacks: ""      # the bootstrap stack too; a change that would lock CI out is stopped
@@ -80,7 +80,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/release-resolve.yml@v1.35.3
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-resolve.yml@v1.36.0
     with:
       paths: infra
 
@@ -90,7 +90,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.35.3
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.36.0
     with:
       environment: infra-prod   # release tags only
       only_envs: prod
