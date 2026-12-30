@@ -16,7 +16,7 @@ jobs:
   review:
     permissions:
       contents: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-review.yml@v1.43.1
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-review.yml@v1.43.2
     with:
       environment: access   # set to "" on GitHub Free, which has no environments in private repos
       app_client_id: ${{ vars.ACCESS_AGENT_CLIENT_ID }}

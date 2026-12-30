@@ -86,7 +86,7 @@ jobs:
         (github.event_name == 'pull_request' && needs.changes.outputs.changed == 'true') ||
         (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') ||
         needs.release.outputs.build == 'true')
-    uses: jumpstartsf/reusable-workflows/.github/workflows/worker-build.yml@v1.43.1
+    uses: jumpstartsf/reusable-workflows/.github/workflows/worker-build.yml@v1.43.2
     with:
       service: web
       retention_days: ${{ github.event_name == 'pull_request' && 1 || 90 }}
@@ -118,7 +118,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/worker-deploy.yml@v1.43.1
+    uses: jumpstartsf/reusable-workflows/.github/workflows/worker-deploy.yml@v1.43.2
     with:
       service: web
       environment: dev
@@ -135,7 +135,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/release-resolve.yml@v1.43.1
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-resolve.yml@v1.43.2
     with:
       # Everything the bundle is made from. A hotfix that changes none of it
       # doesn't deploy this app.
@@ -152,7 +152,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/worker-deploy.yml@v1.43.1
+    uses: jumpstartsf/reusable-workflows/.github/workflows/worker-deploy.yml@v1.43.2
     with:
       service: web
       environment: prod
