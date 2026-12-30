@@ -33,7 +33,7 @@ jobs:
     if: >-
       contains(github.event.issue.labels.*.name, 'access-request') &&
       github.event.issue.user.login == vars.ACCESS_PORTAL_BOT
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-request.yml@v1.43.2
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-request.yml@v1.44.0
     with:
       environment: access   # set to "" on GitHub Free, which has no environments in private repos
       app_client_id: ${{ vars.ACCESS_AGENT_CLIENT_ID }}

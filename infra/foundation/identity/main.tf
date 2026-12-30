@@ -33,7 +33,7 @@ variable "read_google" {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.47.1"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.48.0"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -66,7 +66,7 @@ import {
 }
 
 module "identity" {
-  source = "git::https://github.com/jumpstartsf/modules.git//modules/gws-identity?ref=v1.47.1"
+  source = "git::https://github.com/jumpstartsf/modules.git//modules/gws-identity?ref=v1.48.0"
   google = module.config.google
 
   read_google = var.read_google

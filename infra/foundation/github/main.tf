@@ -23,7 +23,7 @@ terraform {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.47.1"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.48.0"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -103,7 +103,7 @@ locals {
 }
 
 module "github" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/gh-org?ref=v1.47.1"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/gh-org?ref=v1.48.0"
   github      = module.config.github
   account_ids = local.account_ids
   repo_variables = local.sso_instance == null ? {} : { (local.code_repo) = {
