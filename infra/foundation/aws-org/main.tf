@@ -17,7 +17,7 @@ terraform {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.48.0"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.48.1"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -44,7 +44,7 @@ import {
 }
 
 module "organization" {
-  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-organization?ref=v1.48.0"
+  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-organization?ref=v1.48.1"
   aws    = module.config.aws
   ci     = module.config.ci
   tags   = merge(module.config.tags, { stack = "aws-org" })
