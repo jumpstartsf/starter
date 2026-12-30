@@ -10,6 +10,9 @@
 #                  replaces something. On a release tag, that release to prod
 #                  again, or back to it. That takes an admin.
 #
+# AWS, GitHub, Cloudflare and Google don't wait for each other: when one fails,
+# the others are still applied, and the run fails.
+#
 # Running an old run again never brings back an older infra/.
 #
 # Account IDs and the region come from variables the github stack sets. Add
@@ -47,7 +50,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read   # reads each grant's PR reviews
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1.40.3
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1.41.0
     with:
       mode: main
 
@@ -57,7 +60,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.40.3
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.41.0
     with:
       environment: infra   # set to "" on GitHub Free, which has no environments in private repos
       skip_stacks: ""      # the bootstrap stack too; a change that would lock CI out is stopped
@@ -82,7 +85,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/release-resolve.yml@v1.40.3
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-resolve.yml@v1.41.0
     with:
       paths: infra
 
@@ -92,7 +95,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.40.3
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.41.0
     with:
       environment: infra-prod   # release tags only
       only_envs: prod
