@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1.44.2
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1.44.4
     with:
       mode: main
 
@@ -33,17 +33,15 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.44.2
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.44.4
     with:
       environment: infra
       stacks: ${{ needs.access.outputs.access_stacks }}
+      github_access: aws-mgmt-github-access
       # gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
       # gcp_service_account: terraform@<project id>.iam.gserviceaccount.com
     secrets:   # as in infra-apply.yml
       cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      tf_github_app_id: ${{ secrets.TF_GITHUB_APP_ID }}
-      tf_github_app_installation_id: ${{ secrets.TF_GITHUB_APP_INSTALLATION_ID }}
-      tf_github_app_private_key: ${{ secrets.TF_GITHUB_APP_PRIVATE_KEY }}
       google_idp_client_secret: ${{ secrets.GOOGLE_IDP_CLIENT_SECRET }}
 
   drift:
@@ -53,20 +51,18 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write   # requested by the plan workflow; unused without a PR
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.44.2
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.44.4
     with:
       aws_account_id: ${{ vars.AWS_MGMT_ACCOUNT_ID }}
       aws_region: ${{ vars.AWS_REGION }}
       skip_envs: prod
       keep_changes: true   # drift-report reads them
+      github_access: aws-mgmt-github-access
       # gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
       # gcp_service_account: terraform@<project id>.iam.gserviceaccount.com
       comment_on_pr: false
     secrets:
       cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}
-      github_app_id: ${{ secrets.TF_GITHUB_APP_READONLY_ID }}
-      github_app_installation_id: ${{ secrets.TF_GITHUB_APP_READONLY_INSTALLATION_ID }}
-      github_app_private_key: ${{ secrets.TF_GITHUB_APP_READONLY_PRIVATE_KEY }}
 
   # Prod runs the latest release, not main, so check it against that tag.
   latest-release:
@@ -99,19 +95,17 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.44.2
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.44.4
     with:
       aws_account_id: ${{ vars.AWS_MGMT_ACCOUNT_ID }}
       aws_region: ${{ vars.AWS_REGION }}
       only_envs: prod
       ref: ${{ needs.latest-release.outputs.tag }}
       keep_changes: true   # drift-report reads them
+      github_access: aws-mgmt-github-access
       comment_on_pr: false
     secrets:
       cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}
-      github_app_id: ${{ secrets.TF_GITHUB_APP_READONLY_ID }}
-      github_app_installation_id: ${{ secrets.TF_GITHUB_APP_READONLY_INSTALLATION_ID }}
-      github_app_private_key: ${{ secrets.TF_GITHUB_APP_READONLY_PRIVATE_KEY }}
 
   # Read-only, except for the issue. Fails when something was changed outside
   # Terraform. Settings: drift in infra/jumpstart.yaml.
@@ -122,15 +116,13 @@ jobs:
       contents: read
       id-token: write
       issues: write   # the issue
-    uses: jumpstartsf/reusable-workflows/.github/workflows/drift-report.yml@v1.44.2
-    # with:
-    #   gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
-    #   gcp_service_account: terraform@<project id>.iam.gserviceaccount.com
+    uses: jumpstartsf/reusable-workflows/.github/workflows/drift-report.yml@v1.44.4
+    with:
+      github_access: aws-mgmt-github-access
+      # gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
+      # gcp_service_account: terraform@<project id>.iam.gserviceaccount.com
     secrets:
       cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}
-      github_app_id: ${{ secrets.TF_GITHUB_APP_READONLY_ID }}
-      github_app_installation_id: ${{ secrets.TF_GITHUB_APP_READONLY_INSTALLATION_ID }}
-      github_app_private_key: ${{ secrets.TF_GITHUB_APP_READONLY_PRIVATE_KEY }}
 
   # Read-only. Writes nothing when jumpstart.mode is self-managed.
   report:
@@ -139,7 +131,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-report.yml@v1.44.2
+    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-report.yml@v1.44.4
     with:
       environment: infra   # the job reads none of its secrets
       # gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
@@ -158,7 +150,7 @@ jobs:
       id-token: write       # the locker's add-only role
       pull-requests: read   # merged PRs and their reviews
       checks: read          # the checks on each merged PR
-    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-evidence.yml@v1.44.2
+    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-evidence.yml@v1.44.4
     # To cover every managed repo, not just this one: a GitHub App on the org
     # with Pull requests and Checks read.
     # with:
