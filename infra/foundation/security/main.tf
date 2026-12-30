@@ -32,7 +32,7 @@ variable "oidc_token_file" {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.45.2"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.46.0"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -84,7 +84,7 @@ provider "aws" {
 }
 
 module "security_services" {
-  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-security-services?ref=v1.45.2"
+  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-security-services?ref=v1.46.0"
   providers = {
     aws      = aws.audit
     aws.mgmt = aws
