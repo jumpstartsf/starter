@@ -26,7 +26,7 @@ terraform {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.51.0"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.55.1"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -38,7 +38,7 @@ provider "aws" {
 }
 
 module "access" {
-  source = "git::https://github.com/jumpstartsf/github-access-app.git//module?ref=v1.2.0"
+  source = "git::https://github.com/jumpstartsf/github-access-app.git//module?ref=v1.3.1"
 
   name   = module.config.ci.github_access.name
   github = { org = module.config.github.org }

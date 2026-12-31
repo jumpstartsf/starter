@@ -24,7 +24,7 @@ terraform {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.51.0"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.55.1"
   config_file = "${path.root}/../../jumpstart.yaml"
   # Only your GitHub access app creates release tags.
   release_app_id = local.access_app_id
@@ -125,7 +125,7 @@ locals {
 }
 
 module "github" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/gh-org?ref=v1.51.0"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/gh-org?ref=v1.55.1"
   github      = module.config.github
   account_ids = local.account_ids
   repo_variables = local.sso_instance == null ? {} : { (local.code_repo) = {
