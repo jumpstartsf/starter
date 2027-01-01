@@ -43,7 +43,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/release-tag.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-tag.yml@v1.46.0
     with:
       tag: false   # checks only; the job below tags
 
@@ -55,7 +55,7 @@ jobs:
       contents: read
       pull-requests: read
       checks: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/release-hotfix.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-hotfix.yml@v1.46.0
     with:
       pull_request: ${{ inputs.pull_request }}
       reason: ${{ inputs.reason }}
@@ -73,7 +73,7 @@ jobs:
     permissions:
       contents: read
       id-token: write   # signs in to AWS, to ask your GitHub access app
-    uses: jumpstartsf/reusable-workflows/.github/workflows/release-publish.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/release-publish.yml@v1.46.0
     with:
       environment: release   # set to "" on GitHub Free, which has no environments in private repos
       github_access: aws-mgmt-github-access
@@ -91,7 +91,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write   # the report and the plans
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.46.0
     with:
       aws_account_id: ${{ vars.AWS_MGMT_ACCOUNT_ID }}
       aws_region: ${{ vars.AWS_REGION }}

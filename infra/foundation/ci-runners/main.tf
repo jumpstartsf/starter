@@ -35,7 +35,7 @@ variable "oidc_token_file" {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.51.0"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.58.0"
   config_file = "${path.root}/../../jumpstart.yaml"
 }
 
@@ -91,7 +91,7 @@ provider "aws" {
 
 module "runners" {
   count  = local.enabled ? 1 : 0
-  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-ci-runners?ref=v1.51.0"
+  source = "git::https://github.com/jumpstartsf/modules.git//modules/aws-ci-runners?ref=v1.58.0"
   providers = {
     aws = aws.ci
   }
@@ -115,6 +115,24 @@ output "labels" {
 # Settings for runners on your own machines (Jumpstart's
 # runners/onprem/README.md):
 #   terraform output -json onprem_bridge > jumpstart-runners.json
+data "aws_s3_objects" "github_access" {
+  bucket = format(module.config.aws.state_bucket_format, data.aws_caller_identity.current.account_id)
+  prefix = "github-access/mgmt/terraform.tfstate"
+}
+
+data "terraform_remote_state" "github_access" {
+  count   = contains(data.aws_s3_objects.github_access.keys, "github-access/mgmt/terraform.tfstate") ? 1 : 0
+  backend = "s3"
+  config = {
+    bucket = format(module.config.aws.state_bucket_format, data.aws_caller_identity.current.account_id)
+    key    = "github-access/mgmt/terraform.tfstate"
+    region = module.config.aws.state_region
+  }
+}
+
 output "onprem_bridge" {
-  value = module.config.runners.onprem
+  value = module.config.runners.onprem == null ? null : merge(module.config.runners.onprem, {
+    # How the controller signs in to your GitHub access app.
+    access = try(data.terraform_remote_state.github_access[0].outputs.machines["orchard"], null)
+  })
 }

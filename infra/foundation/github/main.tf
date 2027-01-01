@@ -24,7 +24,7 @@ terraform {
 }
 
 module "config" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.51.0"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/config?ref=v1.58.0"
   config_file = "${path.root}/../../jumpstart.yaml"
   # Only your GitHub access app creates release tags.
   release_app_id = local.access_app_id
@@ -125,7 +125,7 @@ locals {
 }
 
 module "github" {
-  source      = "git::https://github.com/jumpstartsf/modules.git//modules/gh-org?ref=v1.51.0"
+  source      = "git::https://github.com/jumpstartsf/modules.git//modules/gh-org?ref=v1.58.0"
   github      = module.config.github
   account_ids = local.account_ids
   repo_variables = local.sso_instance == null ? {} : { (local.code_repo) = {
@@ -142,7 +142,10 @@ output "variables" {
 }
 
 # The commands that set up each of your own machines as a runner (Jumpstart's
-# runners/docker/README.md).
+# runners/docker/README.md). AWS makes a machine's line for --access when the
+# github-access stack applies its certificate.
 output "runner_machines" {
-  value = try(module.config.runners.onprem.machines, {})
+  value = { for name, m in try(module.config.runners.onprem.machines, {}) : name => merge(m, {
+    run = replace(m.run, "<access>", try(data.terraform_remote_state.github_access[0].outputs.machines[name], "<access>"))
+  }) }
 }

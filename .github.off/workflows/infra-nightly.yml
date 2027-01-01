@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-approval.yml@v1.46.0
     with:
       mode: main
 
@@ -33,7 +33,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-apply.yml@v1.46.0
     with:
       environment: infra
       stacks: ${{ needs.access.outputs.access_stacks }}
@@ -51,7 +51,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write   # requested by the plan workflow; unused without a PR
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.46.0
     with:
       aws_account_id: ${{ vars.AWS_MGMT_ACCOUNT_ID }}
       aws_region: ${{ vars.AWS_REGION }}
@@ -95,7 +95,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/terraform-plan.yml@v1.46.0
     with:
       aws_account_id: ${{ vars.AWS_MGMT_ACCOUNT_ID }}
       aws_region: ${{ vars.AWS_REGION }}
@@ -116,7 +116,7 @@ jobs:
       contents: read
       id-token: write
       issues: write   # the issue
-    uses: jumpstartsf/reusable-workflows/.github/workflows/drift-report.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/drift-report.yml@v1.46.0
     with:
       github_access: aws-mgmt-github-access
       # gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
@@ -131,7 +131,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-report.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-report.yml@v1.46.0
     with:
       environment: infra   # the job reads none of its secrets
       # gcp_workload_identity_provider: projects/<project number>/locations/global/workloadIdentityPools/github/providers/<repo>
@@ -150,7 +150,7 @@ jobs:
       id-token: write       # the locker's add-only role
       pull-requests: read   # merged PRs and their reviews
       checks: read          # the checks on each merged PR
-    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-evidence.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/jumpstart-evidence.yml@v1.46.0
     # To cover every managed repo, not just this one: a GitHub App on the org
     # with Pull requests and Checks read.
     # with:

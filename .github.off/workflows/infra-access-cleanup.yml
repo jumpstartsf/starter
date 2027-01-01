@@ -17,7 +17,7 @@ jobs:
       contents: read
       id-token: write       # signs in to AWS, to ask your GitHub access app
       pull-requests: read
-    uses: jumpstartsf/reusable-workflows/.github/workflows/access-cleanup.yml@v1.44.4
+    uses: jumpstartsf/reusable-workflows/.github/workflows/access-cleanup.yml@v1.46.0
     with:
       environment: access   # set to "" on GitHub Free, which has no environments in private repos
       github_access: aws-mgmt-github-access
